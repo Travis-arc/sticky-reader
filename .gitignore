@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build output
+build/
+dist/
+installer/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
