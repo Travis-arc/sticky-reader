@@ -17,6 +17,27 @@ from history import completed_days, current_streak, session_minutes
 from icons import StreakBadge, icon_button
 from settings_dialog import SettingsDialog
 from glass import enable_glass, stylesheet
+from PySide6.QtWidgets import QMessageBox
+from telemetry import start_crash_reports
+
+
+def setup_crash_reports(store):
+    settings = store.settings()
+    if "crash_reports" not in settings:  # first launch: ask once
+        box = QMessageBox()
+        box.setWindowTitle("Help improve Sticky Reader")
+        box.setText("Send anonymous crash reports?")
+        box.setInformativeText(
+            "If the app crashes, it can send the error details, the app version and "
+            "your Windows version so I can fix it. Your books, reading history and "
+            "name are never sent. You can change this later in Settings."
+        )
+        box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        box.setDefaultButton(QMessageBox.No)
+        settings["crash_reports"] = box.exec() == QMessageBox.Yes
+        store.save_settings(settings)
+    if settings.get("crash_reports"):
+        start_crash_reports()
 
 def resource_path(name):
     base = getattr(sys, "_MEIPASS", Path(__file__).parent)
@@ -455,6 +476,7 @@ if __name__ == "__main__":
     app.setApplicationName(APP_NAME)
     app.setStyleSheet(stylesheet())
     app.setWindowIcon(QIcon(str(resource_path("app.ico"))))
+    setup_crash_reports(Store())
 
 
     store = Store()

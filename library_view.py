@@ -9,7 +9,38 @@ from PySide6.QtWidgets import (
 )
 
 ICON = QSize(120, 170)
-GRID = QSize(144, 252)
+GRID = QSize(152, 252)  # one full cell; spacing is 0 so this is the exact column width
+
+
+class CenteredGrid(QListWidget):
+    """An icon grid whose columns stay centred in the window at any width."""
+
+    def __init__(self):
+        super().__init__()
+        self._margin = None
+        self.verticalScrollBar().rangeChanged.connect(lambda *_: self.recenter())
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.recenter()
+
+    def recenter(self):
+        cell = self.gridSize().width()
+        if cell <= 0:
+            return
+        bar = self.verticalScrollBar()
+        shown = bar.isVisible()
+        bar_w = bar.sizeHint().width()
+        full = self.width() - (bar_w if shown else 0)
+        # Qt wraps as if the scrollbar is always there, so keep room for it when it is hidden
+        extra = 4 + (0 if shown else bar_w)
+        columns = max(1, (full - 2 * extra) // cell)
+        left = max(0, (full - columns * cell) // 2)
+        right = max(0, left - extra)
+        if (left, right) != self._margin:
+            self._margin = (left, right)
+            self.setViewportMargins(left, 0, right, 0)
+            self.doItemsLayout()
 
 
 class LibraryView(QWidget):
@@ -28,14 +59,14 @@ class LibraryView(QWidget):
         header.addStretch()
         header.addWidget(add)
 
-        self.grid = QListWidget()
+        self.grid = CenteredGrid()
         self.grid.setViewMode(QListView.IconMode)
         self.grid.setIconSize(ICON)
         self.grid.setGridSize(GRID)
         self.grid.setResizeMode(QListView.Adjust)  # re-wraps the covers when the window resizes
         self.grid.setMovement(QListView.Static)
         self.grid.setWordWrap(True)
-        self.grid.setSpacing(4)
+        self.grid.setSpacing(0)
         self.grid.setUniformItemSizes(True)
         self.grid.setFrameShape(QListWidget.NoFrame)
         self.grid.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -62,6 +93,7 @@ class LibraryView(QWidget):
                 self._add_item(path, info)
         finally:
             QApplication.restoreOverrideCursor()
+        self.grid.recenter()
         self.grid.setVisible(bool(books))
         self.empty.setVisible(not books)
 

@@ -10,7 +10,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=['django', 'psycopg2', 'grpc', 'pydantic', 'opentelemetry', 'cryptography'],
     noarchive=False,
     optimize=0,
 )
