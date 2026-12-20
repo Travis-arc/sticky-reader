@@ -18,7 +18,7 @@ from icons import StreakBadge, icon_button
 from settings_dialog import SettingsDialog
 from glass import enable_glass, stylesheet
 from PySide6.QtWidgets import QMessageBox
-from telemetry import start_crash_reports
+from telemetry import start_crash_reports, stop_crash_reports
 
 
 def setup_crash_reports(store):
@@ -351,14 +351,25 @@ class ReaderWindow(QWidget):
         dialog = SettingsDialog(
             self, base, MIN_MINUTES, MAX_MINUTES, streak,
             session_minutes(base, streak, offset), str(self.store.settings_path.parent), turn.state,
+            crash_reports=bool(settings.get("crash_reports", False)),
         )
         if dialog.exec() != QDialog.Accepted:
             return
 
-        # Session length first: it saves settings.json from the copy loaded above
+        # Session length and crash reports first: both save settings.json from the copy loaded above
+        changed = False
         if dialog.minutes() != base:
             settings["session_minutes"] = dialog.minutes()
             settings["streak_offset"] = streak  # step-ups start again from the new length
+            changed = True
+        if dialog.crash_reports() != bool(settings.get("crash_reports", False)):
+            settings["crash_reports"] = dialog.crash_reports()
+            changed = True
+            if dialog.crash_reports():
+                start_crash_reports()
+            else:
+                stop_crash_reports()
+        if changed:
             self.store.save_settings(settings)
 
         # Page-turn choices next: each change saves itself (so this must come after the save above)

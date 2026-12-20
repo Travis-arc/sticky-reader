@@ -11,7 +11,8 @@ from turn_options import ANIMATIONS, LABELS
 
 
 class SettingsDialog(QDialog):
-    def __init__(self, parent, base, low, high, streak, next_minutes, data_folder, turn_state):
+    def __init__(self, parent, base, low, high, streak, next_minutes, data_folder, turn_state,
+                 crash_reports=False):
         super().__init__(parent)
         enable_glass(self)
         self.setWindowTitle("Settings")
@@ -73,6 +74,21 @@ class SettingsDialog(QDialog):
             box.addWidget(check)
         layout.addWidget(turning)
 
+        # --- privacy ---
+        privacy = QGroupBox("Privacy")
+        privacy_box = QVBoxLayout(privacy)
+        self.crash_check = QCheckBox("Send anonymous crash reports")
+        self.crash_check.setChecked(bool(crash_reports))
+        privacy_box.addWidget(self.crash_check)
+        crash_note = QLabel(
+            "If the app crashes, it sends the error details, the app version and your Windows "
+            "version. Your books, reading history and name are never sent."
+        )
+        crash_note.setWordWrap(True)
+        crash_note.setStyleSheet("color: #888;")
+        privacy_box.addWidget(crash_note)
+        layout.addWidget(privacy)
+
         # --- data ---
         folder_button = QPushButton("Open data folder")
         folder_button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(data_folder)))
@@ -85,6 +101,9 @@ class SettingsDialog(QDialog):
 
     def minutes(self) -> int:
         return self.spin.value()
+
+    def crash_reports(self) -> bool:
+        return self.crash_check.isChecked()
 
     def turn_choices(self) -> dict:
         choices = {key: check.isChecked() for key, check in self.way_boxes.items()}
