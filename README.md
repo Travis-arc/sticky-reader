@@ -57,7 +57,7 @@ Everything stays on your computer, in the app's data folder (Settings → Open d
 
 ## Privacy and crash reports
 
-Sticky Reader asks once, on first launch, whether you'd like to send anonymous crash reports. The default answer is **No**. If you say yes, a crash sends only the error details, the app version and your Windows version, through [Sentry](https://sentry.io). It never sends your books, your library, your reading history or your username. You can turn it off later in Settings.
+Sticky Reader asks , on first launch and there's also an option to opt in or out in the settings later, whether you'd like to send anonymous crash reports. The default answer is **No**. If you say yes, a crash sends only the error details, the app version and your Windows version, through [Sentry](https://sentry.io). It never sends your books, your library, your reading history or your username. You can turn it off later in Settings.
 
 ## Project layout
 
